@@ -263,3 +263,37 @@ footer {
 .cancel-edit:hover {
     background-color: #374151;
 }
+#inquiry-dialog {
+    width: min(420px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 24px;
+    border: 1px solid #dce6e2;
+    border-radius: 12px;
+    background-color: white;
+    color: #1f2937;
+}
+
+#inquiry-dialog::backdrop {
+    background-color: rgb(0 0 0 / 55%);
+}
+
+#tenant-message {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #aebfba;
+    border-radius: 6px;
+    font: inherit;
+    resize: vertical;
+}
+
+#inquiry-error:empty,
+#inquiry-feedback:empty {
+    display: none;
+}
+
+[data-theme="black"] #inquiry-dialog,
+[data-theme="black"] #tenant-message {
+    background-color: #1b1b1b;
+    color: #f2f2f2;
+    border-color: #636363;
+}

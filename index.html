@@ -69,7 +69,36 @@
                 </thead>
                 <tbody></tbody>
             </table>
+            <p id="inquiry-feedback" role="status"></p>
         </section>
+        <dialog id="inquiry-dialog" aria-labelledby="inquiry-title">
+    <h2 id="inquiry-title">Property Inquiry</h2>
+    <p id="inquiry-property"></p>
+
+    <form id="inquiry-form">
+        <p>
+            <label for="tenant-name">Your Name</label>
+            <input type="text" id="tenant-name" name="tenantName"
+                   pattern=".*\S.*" required>
+        </p>
+
+        <p>
+            <label for="tenant-email">Your Email</label>
+            <input type="email" id="tenant-email" name="tenantEmail" required>
+        </p>
+
+        <p>
+            <label for="tenant-message">Message</label>
+            <textarea id="tenant-message" name="tenantMessage"
+                      rows="4" required></textarea>
+        </p>
+
+        <p id="inquiry-error" role="alert"></p>
+
+        <button type="submit">Save Inquiry</button>
+        <button type="button" id="cancel-inquiry" class="cancel-edit">Cancel</button>
+    </form>
+</dialog>
     </main>
 
     <footer>
@@ -189,7 +218,14 @@ function addPropertyRow(property) {
     });
     actions.appendChild(deleteButton);
 }
-
+const inquiryButton = document.createElement("button");
+inquiryButton.type = "button";
+inquiryButton.className = "edit-property";
+inquiryButton.textContent = "Inquire";
+inquiryButton.addEventListener("click", function () {
+    openInquiry(property);
+});
+actions.appendChild(inquiryButton);
 function renderProperties() {
     propertyTable.replaceChildren();
     properties.forEach(addPropertyRow);
@@ -280,6 +316,62 @@ function filterPropertiesByCity() {
 
 citySearch.addEventListener("input", filterPropertiesByCity);
 filterPropertiesByCity();
+const inquiryDialog = document.querySelector("#inquiry-dialog");
+const inquiryForm = document.querySelector("#inquiry-form");
+const inquiryPropertyText = document.querySelector("#inquiry-property");
+const inquiryError = document.querySelector("#inquiry-error");
+const inquiryFeedback = document.querySelector("#inquiry-feedback");
+const cancelInquiryButton = document.querySelector("#cancel-inquiry");
+const inquiryStorageKey = "smart-rental-inquiries";
+
+let selectedInquiryProperty = null;
+
+function openInquiry(property) {
+    selectedInquiryProperty = property;
+    inquiryForm.reset();
+    inquiryError.textContent = "";
+    inquiryFeedback.textContent = "";
+    inquiryPropertyText.textContent = property.name + " — " + property.city;
+    inquiryDialog.showModal();
+}
+
+cancelInquiryButton.addEventListener("click", function () {
+    inquiryDialog.close();
+});
+
+inquiryForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const fields = new FormData(inquiryForm);
+    const message = fields.get("tenantMessage").trim();
+
+    if (message === "") {
+        inquiryError.textContent = "Please enter a message.";
+        return;
+    }
+
+    const inquiry = {
+        property: { ...selectedInquiryProperty },
+        tenantName: fields.get("tenantName").trim(),
+        tenantEmail: fields.get("tenantEmail").trim(),
+        message: message
+    };
+
+    try {
+        const savedInquiries = JSON.parse(
+            localStorage.getItem(inquiryStorageKey) ?? "[]"
+        );
+
+        savedInquiries.push(inquiry);
+        localStorage.setItem(inquiryStorageKey, JSON.stringify(savedInquiries));
+
+        inquiryFeedback.textContent =
+            "Inquiry saved for " + selectedInquiryProperty.name + ".";
+        inquiryDialog.close();
+    } catch {
+        inquiryError.textContent = "The inquiry could not be saved. Please try again.";
+    }
+});
 </script>
 </body>
 </html>
