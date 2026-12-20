@@ -86,27 +86,63 @@
         <p>Abdul Wahab | FA24-BCS-252</p>
     </footer>
     <script>
-    const propertyForm = document.querySelector("#property-form");
-    const propertyTable = document.querySelector("#properties tbody");
-    const propertyMessage = document.querySelector("#property-message");
+   const propertyForm = document.querySelector("#property-form");
+const propertyTable = document.querySelector("#properties tbody");
+const propertyMessage = document.querySelector("#property-message");
+const propertyStorageKey = "smart-rental-properties";
 
-    propertyForm.addEventListener("submit", function (event) {
-        event.preventDefault();
+let savedProperties = [];
 
-        const property = new FormData(propertyForm);
-        const propertyName = property.get("propertyName").trim();
-        const city = property.get("city").trim();
-        const rent = Number(property.get("rent"));
+try {
+    const storedProperties = JSON.parse(
+        localStorage.getItem(propertyStorageKey) ?? "[]"
+    );
 
-        const row = propertyTable.insertRow();
-        row.insertCell().textContent = propertyName;
-        row.insertCell().textContent = city;
-        row.insertCell().textContent = "PKR " + rent.toLocaleString("en-PK");
-        filterPropertiesByCity();
+    if (Array.isArray(storedProperties)) {
+        savedProperties = storedProperties.filter((property) =>
+            typeof property?.name === "string" &&
+            typeof property.city === "string" &&
+            Number.isInteger(property.rent) &&
+            property.rent > 0
+        );
+    }
+} catch {
+    // The sample listings are still available if storage cannot be read.
+}
 
-        propertyForm.reset();
-        propertyMessage.textContent = propertyName + " added successfully.";
-    });
+function addPropertyRow(property) {
+    const row = propertyTable.insertRow();
+
+    row.insertCell().textContent = property.name;
+    row.insertCell().textContent = property.city;
+    row.insertCell().textContent = "PKR " + property.rent.toLocaleString("en-PK");
+}
+
+savedProperties.forEach(addPropertyRow);
+
+propertyForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const fields = new FormData(propertyForm);
+    const property = {
+        name: fields.get("propertyName").trim(),
+        city: fields.get("city").trim(),
+        rent: Number(fields.get("rent"))
+    };
+
+    savedProperties.push(property);
+    addPropertyRow(property);
+    filterPropertiesByCity();
+    propertyForm.reset();
+
+    try {
+        localStorage.setItem(propertyStorageKey, JSON.stringify(savedProperties));
+        propertyMessage.textContent = property.name + " saved successfully.";
+    } catch {
+        propertyMessage.textContent =
+            "Property added for this visit. Browser storage was unavailable.";
+    }
+});
     const themeSelect = document.querySelector("#theme-select");
 
 function applyTheme(theme) {
