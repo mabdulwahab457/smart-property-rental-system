@@ -116,6 +116,8 @@ const sampleProperties = [
 ];
 
 let properties = [...sampleProperties];
+let browserAddedProperties = [];
+let useApiListings = true;
 
 try {
     const storedData = JSON.parse(localStorage.getItem(propertyStorageKey));
@@ -130,15 +132,19 @@ try {
             property.rent > 0
         );
 
-        properties = isOldFormat
-            ? [...sampleProperties, ...validProperties]
-            : validProperties;
+        if (isOldFormat) {
+            browserAddedProperties = validProperties;
+            properties = [...sampleProperties, ...browserAddedProperties];
+        } else {
+            properties = validProperties;
+            useApiListings = false;
+        }
     }
 } catch {
-    // Keep the sample properties if browser storage cannot be read.
+    // Keep the sample list available if browser storage cannot be read.
 }
-
 function saveProperties(message) {
+    useApiListings = false;
     try {
         localStorage.setItem(
             propertyStorageKey,
@@ -373,5 +379,34 @@ inquiryForm.addEventListener("submit", function (event) {
     }
 });
 </script>
+async function loadApiProperties() {
+    if (!useApiListings) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/properties");
+
+        if (!response.ok) {
+            throw new Error("API request failed: " + response.status);
+        }
+
+        const apiProperties = await response.json();
+
+        if (!Array.isArray(apiProperties)) {
+            throw new Error("Expected a list of properties.");
+        }
+
+        if (useApiListings) {
+            properties = [...apiProperties, ...browserAddedProperties];
+            renderProperties();
+            filterPropertiesByCity();
+        }
+    } catch (error) {
+        console.warn("Could not load properties from the API.", error);
+    }
+}
+
+loadApiProperties();
 </body>
 </html>
