@@ -12,6 +12,34 @@
         <a href="#properties">View rental properties</a>
     </header>
 
+    <section id="add-property">
+    <h2>Add Property</h2>
+
+    <form id="property-form">
+        <p>
+            <label for="property-name">Property Name</label>
+            <input type="text" id="property-name" name="propertyName"
+                   placeholder="e.g. 3-Bedroom House" pattern=".*\S.*" required>
+        </p>
+
+        <p>
+            <label for="city">City</label>
+            <input type="text" id="city" name="city"
+                   placeholder="e.g. Chichawatni" pattern=".*\S.*" required>
+        </p>
+
+        <p>
+            <label for="rent">Monthly Rent (PKR)</label>
+            <input type="number" id="rent" name="rent"
+                   placeholder="e.g. 35000" min="1" step="1" required>
+        </p>
+
+        <button type="submit">Add Property</button>
+    </form>
+
+    <p id="property-message" role="status"></p>
+</section>
+
     <main>
         <section id="properties">
             <h2>Available Properties</h2>
@@ -44,5 +72,27 @@
     <footer>
         <p>Abdul Wahab | FA24-BCS-252</p>
     </footer>
+    <script>
+    const propertyForm = document.querySelector("#property-form");
+    const propertyTable = document.querySelector("#properties tbody");
+    const propertyMessage = document.querySelector("#property-message");
+
+    propertyForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const property = new FormData(propertyForm);
+        const propertyName = property.get("propertyName").trim();
+        const city = property.get("city").trim();
+        const rent = Number(property.get("rent"));
+
+        const row = propertyTable.insertRow();
+        row.insertCell().textContent = propertyName;
+        row.insertCell().textContent = city;
+        row.insertCell().textContent = "PKR " + rent.toLocaleString("en-PK");
+
+        propertyForm.reset();
+        propertyMessage.textContent = propertyName + " added successfully.";
+    });
+</script>
 </body>
 </html>
