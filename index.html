@@ -11,6 +11,14 @@
         <h1>Smart Property Rental System</h1>
         <p>Find houses and apartments for rent.</p>
         <a href="#properties">View rental properties</a>
+        <div class="theme-control">
+    <label for="theme-select">Theme</label>
+
+    <select id="theme-select">
+        <option value="white">White</option>
+        <option value="black">Black</option>
+    </select>
+</div>
     </header>
 
     <section id="add-property">
@@ -94,6 +102,35 @@
         propertyForm.reset();
         propertyMessage.textContent = propertyName + " added successfully.";
     });
+    const themeSelect = document.querySelector("#theme-select");
+
+function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    themeSelect.value = theme;
+}
+
+let savedTheme = "white";
+
+try {
+    if (localStorage.getItem("rental-theme") === "black") {
+        savedTheme = "black";
+    }
+} catch {
+    // Use the default theme if browser storage is unavailable.
+}
+
+applyTheme(savedTheme);
+
+themeSelect.addEventListener("change", function () {
+    const selectedTheme = themeSelect.value;
+    applyTheme(selectedTheme);
+
+    try {
+        localStorage.setItem("rental-theme", selectedTheme);
+    } catch {
+        // The selected theme still works for the current page.
+    }
+});
 </script>
 </body>
 </html>

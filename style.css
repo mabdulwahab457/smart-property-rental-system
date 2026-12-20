@@ -155,3 +155,70 @@ footer {
         padding: 8px 6px;
     }
 }
+/* Theme dropdown */
+.theme-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.theme-control label {
+    margin: 0;
+}
+
+.theme-control select {
+    padding: 6px 12px;
+    border: 1px solid #aebfba;
+    border-radius: 6px;
+    background-color: white;
+    color: #1f2937;
+    font: inherit;
+}
+
+/* Black theme */
+:root[data-theme="black"] {
+    color-scheme: dark;
+}
+
+[data-theme="black"] body {
+    background-color: #101010;
+    color: #f2f2f2;
+}
+
+[data-theme="black"] header,
+[data-theme="black"] main section {
+    background-color: #1b1b1b;
+}
+
+[data-theme="black"] main section,
+[data-theme="black"] th,
+[data-theme="black"] td {
+    border-color: #3b3b3b;
+}
+
+[data-theme="black"] th {
+    background-color: #292929;
+}
+
+[data-theme="black"] input,
+[data-theme="black"] .theme-control select {
+    background-color: #242424;
+    border-color: #636363;
+    color: #f2f2f2;
+}
+
+[data-theme="black"] header p,
+[data-theme="black"] caption,
+[data-theme="black"] footer {
+    color: #c8c8c8;
+}
+
+[data-theme="black"] #property-message {
+    color: #8ce2bb;
+}
+
+[data-theme="black"] :focus-visible {
+    outline-color: #ffb67c;
+}
