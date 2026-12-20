@@ -64,20 +64,10 @@
                         <th scope="col">Property</th>
                         <th scope="col">City</th>
                         <th scope="col">Monthly Rent</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>2-Bedroom House</td>
-                        <td>Sahiwal</td>
-                        <td>PKR 30,000</td>
-                    </tr>
-                    <tr>
-                        <td>1-Bedroom Apartment</td>
-                        <td>Chichawatni</td>
-                        <td>PKR 18,000</td>
-                    </tr>
-                </tbody>
+                <tbody></tbody>
             </table>
         </section>
     </main>
@@ -91,23 +81,45 @@ const propertyTable = document.querySelector("#properties tbody");
 const propertyMessage = document.querySelector("#property-message");
 const propertyStorageKey = "smart-rental-properties";
 
-let savedProperties = [];
+const sampleProperties = [
+    { name: "2-Bedroom House", city: "Sahiwal", rent: 25000 },
+    { name: "1-Bedroom Apartment", city: "Chichawatni", rent: 18000 }
+];
+
+let properties = [...sampleProperties];
 
 try {
-    const storedProperties = JSON.parse(
-        localStorage.getItem(propertyStorageKey) ?? "[]"
-    );
+    const storedData = JSON.parse(localStorage.getItem(propertyStorageKey));
+    const isOldFormat = Array.isArray(storedData);
+    const storedProperties = isOldFormat ? storedData : storedData?.listings;
 
     if (Array.isArray(storedProperties)) {
-        savedProperties = storedProperties.filter((property) =>
+        const validProperties = storedProperties.filter((property) =>
             typeof property?.name === "string" &&
             typeof property.city === "string" &&
             Number.isInteger(property.rent) &&
             property.rent > 0
         );
+
+        properties = isOldFormat
+            ? [...sampleProperties, ...validProperties]
+            : validProperties;
     }
 } catch {
-    // The sample listings are still available if storage cannot be read.
+    // Keep the sample properties if browser storage cannot be read.
+}
+
+function saveProperties(message) {
+    try {
+        localStorage.setItem(
+            propertyStorageKey,
+            JSON.stringify({ listings: properties })
+        );
+        propertyMessage.textContent = message;
+    } catch {
+        propertyMessage.textContent =
+            "The change applies for this visit. Browser storage was unavailable.";
+    }
 }
 
 function addPropertyRow(property) {
@@ -116,9 +128,23 @@ function addPropertyRow(property) {
     row.insertCell().textContent = property.name;
     row.insertCell().textContent = property.city;
     row.insertCell().textContent = "PKR " + property.rent.toLocaleString("en-PK");
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-property";
+    deleteButton.textContent = "Delete";
+    deleteButton.setAttribute("aria-label", "Delete " + property.name);
+    row.insertCell().appendChild(deleteButton);
+
+    deleteButton.addEventListener("click", function () {
+        properties = properties.filter((item) => item !== property);
+        row.remove();
+        saveProperties(property.name + " deleted.");
+        filterPropertiesByCity();
+    });
 }
 
-savedProperties.forEach(addPropertyRow);
+properties.forEach(addPropertyRow);
 
 propertyForm.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -130,18 +156,11 @@ propertyForm.addEventListener("submit", function (event) {
         rent: Number(fields.get("rent"))
     };
 
-    savedProperties.push(property);
+    properties.push(property);
     addPropertyRow(property);
     filterPropertiesByCity();
     propertyForm.reset();
-
-    try {
-        localStorage.setItem(propertyStorageKey, JSON.stringify(savedProperties));
-        propertyMessage.textContent = property.name + " saved successfully.";
-    } catch {
-        propertyMessage.textContent =
-            "Property added for this visit. Browser storage was unavailable.";
-    }
+    saveProperties(property.name + " saved successfully.");
 });
     const themeSelect = document.querySelector("#theme-select");
 
@@ -191,11 +210,12 @@ function filterPropertiesByCity() {
     }
 
     citySearchMessage.textContent = matchingProperties === 0
-        ? "No properties found for this city."
+        ? "No properties found."
         : "";
 }
 
 citySearch.addEventListener("input", filterPropertiesByCity);
+filterPropertiesByCity();
 </script>
 </body>
 </html>

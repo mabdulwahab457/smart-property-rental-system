@@ -233,3 +233,13 @@ footer {
 #city-search-message:empty {
     margin: 0;
 }
+.delete-property {
+    width: auto;
+    padding: 6px 10px;
+    background-color: #a12636;
+    font-size: 0.875rem;
+}
+
+.delete-property:hover {
+    background-color: #7d1d2a;
+}
