@@ -22,8 +22,7 @@
     </header>
 
     <section id="add-property">
-    <h2>Add Property</h2>
-
+<h2 id="property-form-title">Add Property</h2>
     <form id="property-form">
         <p>
             <label for="property-name">Property Name</label>
@@ -43,7 +42,8 @@
                    placeholder="e.g. 35000" min="1" step="1" required>
         </p>
 
-        <button type="submit">Add Property</button>
+        <button type="submit" id="property-submit">Add Property</button>
+<button type="button" id="cancel-edit" class="cancel-edit" hidden>Cancel Edit</button>
     </form>
 
     <p id="property-message" role="status"></p>
@@ -121,6 +121,35 @@ function saveProperties(message) {
             "The change applies for this visit. Browser storage was unavailable.";
     }
 }
+const formTitle = document.querySelector("#property-form-title");
+const submitButton = document.querySelector("#property-submit");
+const cancelEditButton = document.querySelector("#cancel-edit");
+const propertyNameInput = document.querySelector("#property-name");
+const cityInput = document.querySelector("#city");
+const rentInput = document.querySelector("#rent");
+
+let editingProperty = null;
+
+function resetPropertyForm() {
+    editingProperty = null;
+    propertyForm.reset();
+    formTitle.textContent = "Add Property";
+    submitButton.textContent = "Add Property";
+    cancelEditButton.hidden = true;
+}
+
+function startEditing(property) {
+    editingProperty = property;
+    propertyNameInput.value = property.name;
+    cityInput.value = property.city;
+    rentInput.value = property.rent;
+
+    formTitle.textContent = "Edit Property";
+    submitButton.textContent = "Save Changes";
+    cancelEditButton.hidden = false;
+    propertyMessage.textContent = "";
+    propertyNameInput.focus();
+}
 
 function addPropertyRow(property) {
     const row = propertyTable.insertRow();
@@ -129,38 +158,73 @@ function addPropertyRow(property) {
     row.insertCell().textContent = property.city;
     row.insertCell().textContent = "PKR " + property.rent.toLocaleString("en-PK");
 
+    const actions = document.createElement("div");
+    actions.className = "property-actions";
+    row.insertCell().appendChild(actions);
+
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "edit-property";
+    editButton.textContent = "Edit";
+    editButton.setAttribute("aria-label", "Edit " + property.name);
+    editButton.addEventListener("click", function () {
+        startEditing(property);
+    });
+    actions.appendChild(editButton);
+
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "delete-property";
     deleteButton.textContent = "Delete";
     deleteButton.setAttribute("aria-label", "Delete " + property.name);
-    row.insertCell().appendChild(deleteButton);
-
     deleteButton.addEventListener("click", function () {
+        if (editingProperty === property) {
+            resetPropertyForm();
+        }
+
         properties = properties.filter((item) => item !== property);
         row.remove();
         saveProperties(property.name + " deleted.");
         filterPropertiesByCity();
     });
+    actions.appendChild(deleteButton);
 }
 
-properties.forEach(addPropertyRow);
+function renderProperties() {
+    propertyTable.replaceChildren();
+    properties.forEach(addPropertyRow);
+}
+
+renderProperties();
+
+cancelEditButton.addEventListener("click", function () {
+    resetPropertyForm();
+    propertyNameInput.focus();
+});
 
 propertyForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    const fields = new FormData(propertyForm);
-    const property = {
-        name: fields.get("propertyName").trim(),
-        city: fields.get("city").trim(),
-        rent: Number(fields.get("rent"))
+    const details = {
+        name: propertyNameInput.value.trim(),
+        city: cityInput.value.trim(),
+        rent: Number(rentInput.value)
     };
 
-    properties.push(property);
-    addPropertyRow(property);
+    let message;
+
+    if (editingProperty === null) {
+        properties.push(details);
+        message = details.name + " saved successfully.";
+    } else {
+        Object.assign(editingProperty, details);
+        message = details.name + " updated successfully.";
+    }
+
+    renderProperties();
     filterPropertiesByCity();
-    propertyForm.reset();
-    saveProperties(property.name + " saved successfully.");
+    resetPropertyForm();
+    saveProperties(message);
 });
     const themeSelect = document.querySelector("#theme-select");
 

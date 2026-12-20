@@ -243,3 +243,23 @@ footer {
 .delete-property:hover {
     background-color: #7d1d2a;
 }
+.property-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.edit-property {
+    width: auto;
+    padding: 5px 10px;
+    font-size: 0.875rem;
+}
+
+.cancel-edit {
+    margin-top: 8px;
+    background-color: #4b5563;
+}
+
+.cancel-edit:hover {
+    background-color: #374151;
+}
