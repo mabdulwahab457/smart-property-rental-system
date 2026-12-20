@@ -222,3 +222,14 @@ footer {
 [data-theme="black"] :focus-visible {
     outline-color: #ffb67c;
 }
+.property-search {
+    margin-bottom: 16px;
+}
+
+#city-search-message {
+    margin: 8px 0 0;
+}
+
+#city-search-message:empty {
+    margin: 0;
+}

@@ -52,7 +52,11 @@
     <main>
         <section id="properties">
             <h2>Available Properties</h2>
-
+<div class="property-search">
+    <label for="city-search">Search by City</label>
+    <input type="search" id="city-search" placeholder="e.g. Sahiwal">
+    <p id="city-search-message" role="status"></p>
+</div>
             <table>
                 <caption>Sample rental listings</caption>
                 <thead>
@@ -98,6 +102,7 @@
         row.insertCell().textContent = propertyName;
         row.insertCell().textContent = city;
         row.insertCell().textContent = "PKR " + rent.toLocaleString("en-PK");
+        filterPropertiesByCity();
 
         propertyForm.reset();
         propertyMessage.textContent = propertyName + " added successfully.";
@@ -131,6 +136,30 @@ themeSelect.addEventListener("change", function () {
         // The selected theme still works for the current page.
     }
 });
+const citySearch = document.querySelector("#city-search");
+const citySearchMessage = document.querySelector("#city-search-message");
+
+function filterPropertiesByCity() {
+    const searchText = citySearch.value.trim().toLowerCase();
+    let matchingProperties = 0;
+
+    for (const row of propertyTable.rows) {
+        const city = row.cells[1].textContent.toLowerCase();
+        const matches = city.includes(searchText);
+
+        row.hidden = !matches;
+
+        if (matches) {
+            matchingProperties++;
+        }
+    }
+
+    citySearchMessage.textContent = matchingProperties === 0
+        ? "No properties found for this city."
+        : "";
+}
+
+citySearch.addEventListener("input", filterPropertiesByCity);
 </script>
 </body>
 </html>
