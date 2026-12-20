@@ -11,52 +11,55 @@
         <h1>Smart Property Rental System</h1>
         <p>Find houses and apartments for rent.</p>
         <a href="#properties">View rental properties</a>
-        <div class="theme-control">
-    <label for="theme-select">Theme</label>
 
-    <select id="theme-select">
-        <option value="white">White</option>
-        <option value="black">Black</option>
-    </select>
-</div>
+        <div class="theme-control">
+            <label for="theme-select">Theme</label>
+            <select id="theme-select">
+                <option value="white">White</option>
+                <option value="black">Black</option>
+            </select>
+        </div>
     </header>
 
-    <section id="add-property">
-<h2 id="property-form-title">Add Property</h2>
-    <form id="property-form">
-        <p>
-            <label for="property-name">Property Name</label>
-            <input type="text" id="property-name" name="propertyName"
-                   placeholder="e.g. 3-Bedroom House" pattern=".*\S.*" required>
-        </p>
-
-        <p>
-            <label for="city">City</label>
-            <input type="text" id="city" name="city"
-                   placeholder="e.g. Chichawatni" pattern=".*\S.*" required>
-        </p>
-
-        <p>
-            <label for="rent">Monthly Rent (PKR)</label>
-            <input type="number" id="rent" name="rent"
-                   placeholder="e.g. 35000" min="1" step="1" required>
-        </p>
-
-        <button type="submit" id="property-submit">Add Property</button>
-<button type="button" id="cancel-edit" class="cancel-edit" hidden>Cancel Edit</button>
-    </form>
-
-    <p id="property-message" role="status"></p>
-</section>
-
     <main>
+        <section id="add-property">
+            <h2 id="property-form-title">Add Property</h2>
+
+            <form id="property-form">
+                <p>
+                    <label for="property-name">Property Name</label>
+                    <input type="text" id="property-name" name="propertyName"
+                           placeholder="e.g. 3-Bedroom House" pattern=".*\S.*" required>
+                </p>
+
+                <p>
+                    <label for="city">City</label>
+                    <input type="text" id="city" name="city"
+                           placeholder="e.g. Chichawatni" pattern=".*\S.*" required>
+                </p>
+
+                <p>
+                    <label for="rent">Monthly Rent (PKR)</label>
+                    <input type="number" id="rent" name="rent"
+                           placeholder="e.g. 35000" min="1" step="1" required>
+                </p>
+
+                <button type="submit" id="property-submit">Add Property</button>
+                <button type="button" id="cancel-edit" class="cancel-edit" hidden>Cancel Edit</button>
+            </form>
+
+            <p id="property-message" role="status"></p>
+        </section>
+
         <section id="properties">
             <h2>Available Properties</h2>
-<div class="property-search">
-    <label for="city-search">Search by City</label>
-    <input type="search" id="city-search" placeholder="e.g. Sahiwal">
-    <p id="city-search-message" role="status"></p>
-</div>
+
+            <div class="property-search">
+                <label for="city-search">Search by City</label>
+                <input type="search" id="city-search" placeholder="e.g. Sahiwal">
+                <p id="city-search-message" role="status"></p>
+            </div>
+
             <table>
                 <caption>Sample rental listings</caption>
                 <thead>
@@ -69,43 +72,46 @@
                 </thead>
                 <tbody></tbody>
             </table>
+
             <p id="inquiry-feedback" role="status"></p>
         </section>
+
         <dialog id="inquiry-dialog" aria-labelledby="inquiry-title">
-    <h2 id="inquiry-title">Property Inquiry</h2>
-    <p id="inquiry-property"></p>
+            <h2 id="inquiry-title">Property Inquiry</h2>
+            <p id="inquiry-property"></p>
 
-    <form id="inquiry-form">
-        <p>
-            <label for="tenant-name">Your Name</label>
-            <input type="text" id="tenant-name" name="tenantName"
-                   pattern=".*\S.*" required>
-        </p>
+            <form id="inquiry-form">
+                <p>
+                    <label for="tenant-name">Your Name</label>
+                    <input type="text" id="tenant-name" name="tenantName"
+                           pattern=".*\S.*" required>
+                </p>
 
-        <p>
-            <label for="tenant-email">Your Email</label>
-            <input type="email" id="tenant-email" name="tenantEmail" required>
-        </p>
+                <p>
+                    <label for="tenant-email">Your Email</label>
+                    <input type="email" id="tenant-email" name="tenantEmail" required>
+                </p>
 
-        <p>
-            <label for="tenant-message">Message</label>
-            <textarea id="tenant-message" name="tenantMessage"
-                      rows="4" required></textarea>
-        </p>
+                <p>
+                    <label for="tenant-message">Message</label>
+                    <textarea id="tenant-message" name="tenantMessage"
+                              rows="4" required></textarea>
+                </p>
 
-        <p id="inquiry-error" role="alert"></p>
+                <p id="inquiry-error" role="alert"></p>
 
-        <button type="submit">Save Inquiry</button>
-        <button type="button" id="cancel-inquiry" class="cancel-edit">Cancel</button>
-    </form>
-</dialog>
+                <button type="submit">Save Inquiry</button>
+                <button type="button" id="cancel-inquiry" class="cancel-edit">Cancel</button>
+            </form>
+        </dialog>
     </main>
 
     <footer>
         <p>Abdul Wahab | FA24-BCS-252</p>
     </footer>
+
     <script>
-   const propertyForm = document.querySelector("#property-form");
+const propertyForm = document.querySelector("#property-form");
 const propertyTable = document.querySelector("#properties tbody");
 const propertyMessage = document.querySelector("#property-message");
 const propertyStorageKey = "smart-rental-properties";
@@ -143,8 +149,10 @@ try {
 } catch {
     // Keep the sample list available if browser storage cannot be read.
 }
+
 function saveProperties(message) {
     useApiListings = false;
+
     try {
         localStorage.setItem(
             propertyStorageKey,
@@ -156,6 +164,7 @@ function saveProperties(message) {
             "The change applies for this visit. Browser storage was unavailable.";
     }
 }
+
 const formTitle = document.querySelector("#property-form-title");
 const submitButton = document.querySelector("#property-submit");
 const cancelEditButton = document.querySelector("#cancel-edit");
@@ -174,6 +183,10 @@ function resetPropertyForm() {
 }
 
 function startEditing(property) {
+    if (submitButton.disabled) {
+        return;
+    }
+
     editingProperty = property;
     propertyNameInput.value = property.name;
     cityInput.value = property.city;
@@ -223,29 +236,33 @@ function addPropertyRow(property) {
         filterPropertiesByCity();
     });
     actions.appendChild(deleteButton);
+
+    const inquiryButton = document.createElement("button");
+    inquiryButton.type = "button";
+    inquiryButton.className = "edit-property";
+    inquiryButton.textContent = "Inquire";
+    inquiryButton.addEventListener("click", function () {
+        openInquiry(property);
+    });
+    actions.appendChild(inquiryButton);
 }
-const inquiryButton = document.createElement("button");
-inquiryButton.type = "button";
-inquiryButton.className = "edit-property";
-inquiryButton.textContent = "Inquire";
-inquiryButton.addEventListener("click", function () {
-    openInquiry(property);
-});
-actions.appendChild(inquiryButton);
+
 function renderProperties() {
     propertyTable.replaceChildren();
     properties.forEach(addPropertyRow);
 }
-
-renderProperties();
 
 cancelEditButton.addEventListener("click", function () {
     resetPropertyForm();
     propertyNameInput.focus();
 });
 
-propertyForm.addEventListener("submit", function (event) {
+propertyForm.addEventListener("submit", async function (event) {
     event.preventDefault();
+
+    if (submitButton.disabled) {
+        return;
+    }
 
     const details = {
         name: propertyNameInput.value.trim(),
@@ -253,22 +270,60 @@ propertyForm.addEventListener("submit", function (event) {
         rent: Number(rentInput.value)
     };
 
-    let message;
-
-    if (editingProperty === null) {
-        properties.push(details);
-        message = details.name + " saved successfully.";
-    } else {
+    if (editingProperty !== null) {
         Object.assign(editingProperty, details);
-        message = details.name + " updated successfully.";
+        renderProperties();
+        filterPropertiesByCity();
+        resetPropertyForm();
+        saveProperties(details.name + " updated successfully.");
+        return;
     }
 
-    renderProperties();
-    filterPropertiesByCity();
-    resetPropertyForm();
-    saveProperties(message);
+    const controls = [submitButton, propertyNameInput, cityInput, rentInput];
+
+    for (const control of controls) {
+        control.disabled = true;
+    }
+
+    propertyMessage.textContent = "Saving property...";
+
+    try {
+        await initialPropertiesLoad;
+
+        const response = await fetch("/api/properties", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(details)
+        });
+
+        const result = await response.json().catch(() => null);
+
+        if (!response.ok || !result) {
+            throw new Error(result?.error || "The server could not save the property.");
+        }
+
+        properties.push(result);
+        addPropertyRow(result);
+        filterPropertiesByCity();
+        resetPropertyForm();
+
+        const message = result.name + " saved on the server.";
+
+        if (useApiListings) {
+            propertyMessage.textContent = message;
+        } else {
+            saveProperties(message);
+        }
+    } catch (error) {
+        propertyMessage.textContent = "Could not save property. " + error.message;
+    } finally {
+        for (const control of controls) {
+            control.disabled = false;
+        }
+    }
 });
-    const themeSelect = document.querySelector("#theme-select");
+
+const themeSelect = document.querySelector("#theme-select");
 
 function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -297,6 +352,7 @@ themeSelect.addEventListener("change", function () {
         // The selected theme still works for the current page.
     }
 });
+
 const citySearch = document.querySelector("#city-search");
 const citySearchMessage = document.querySelector("#city-search-message");
 
@@ -321,7 +377,7 @@ function filterPropertiesByCity() {
 }
 
 citySearch.addEventListener("input", filterPropertiesByCity);
-filterPropertiesByCity();
+
 const inquiryDialog = document.querySelector("#inquiry-dialog");
 const inquiryForm = document.querySelector("#inquiry-form");
 const inquiryPropertyText = document.querySelector("#inquiry-property");
@@ -378,7 +434,7 @@ inquiryForm.addEventListener("submit", function (event) {
         inquiryError.textContent = "The inquiry could not be saved. Please try again.";
     }
 });
-</script>
+
 async function loadApiProperties() {
     if (!useApiListings) {
         return;
@@ -397,16 +453,16 @@ async function loadApiProperties() {
             throw new Error("Expected a list of properties.");
         }
 
-        if (useApiListings) {
-            properties = [...apiProperties, ...browserAddedProperties];
-            renderProperties();
-            filterPropertiesByCity();
-        }
+        properties = [...apiProperties, ...browserAddedProperties];
     } catch (error) {
         console.warn("Could not load properties from the API.", error);
     }
 }
 
-loadApiProperties();
+const initialPropertiesLoad = loadApiProperties().then(function () {
+    renderProperties();
+    filterPropertiesByCity();
+});
+    </script>
 </body>
 </html>
